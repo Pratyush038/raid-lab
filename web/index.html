@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAID Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+  <nav class="nav">
+    <span class="logo">RAID Lab</span>
+    <div class="links">
+      <a href="#load" class="active">1 · Load</a>
+      <a href="#configure">2 · Configure</a>
+      <a href="#results">3 · Results</a>
+      <a href="#how">How it works</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <p class="eyebrow">Information Storage Project</p>
+    <h1>See how RAID stores your media.</h1>
+    <p class="lede">Point it at a folder of photos and videos, pick a RAID level and a number of disks, and watch the files spread across a virtual array, with capacity, speed and fault-tolerance worked out for you.</p>
+  </header>
+
+  <!-- 1. LOAD -->
+  <section id="load" class="card">
+    <div class="step-head"><span class="num">1</span><div><h2>Load your media</h2><p class="sub">Paste a folder path. Sub-folders are scanned too.</p></div></div>
+    <form id="scanForm" class="row">
+      <input id="path" type="text" placeholder="/path/to/your/photos-and-videos" autocomplete="off" spellcheck="false">
+      <button class="btn primary" type="submit">Scan folder</button>
+      <button class="btn ghost" type="button" id="demoBtn" title="Use the bundled sample_media folder">Use demo files</button>
+    </form>
+    <p id="scanMsg" class="msg" hidden></p>
+    <div id="scanOut" hidden>
+      <div class="tiles" id="scanTiles"></div>
+      <div class="chips" id="typeChips"></div>
+      <details class="fold"><summary>Show file list</summary>
+        <div class="table-wrap"><table id="fileTable"></table></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 2. CONFIGURE -->
+  <section id="configure" class="card">
+    <div class="step-head"><span class="num">2</span><div><h2>Configure the array</h2><p class="sub">Choose how many disks and which RAID level. Numbers update live.</p></div></div>
+
+    <label class="field-label" for="disks">Number of disks: <b id="disksVal">4</b></label>
+    <input id="disks" type="range" min="2" max="12" value="4">
+
+    <div class="levels" id="levels">
+      <button class="level" data-raid="RAID 0"><b>RAID 0</b><span>Striping</span><small>All speed, no safety net.</small></button>
+      <button class="level" data-raid="RAID 1"><b>RAID 1</b><span>Mirroring</span><small>Every disk holds every file.</small></button>
+      <button class="level active" data-raid="RAID 5"><b>RAID 5</b><span>Striping + parity</span><small>Survives one failed disk. Needs 3+ disks.</small></button>
+    </div>
+
+    <p id="calcMsg" class="msg" hidden></p>
+    <div class="tiles" id="calcTiles"></div>
+
+    <div class="row actions">
+      <button class="btn primary" id="runBtn">Run simulation</button>
+      <button class="btn ghost" id="cmpBtn">Compare all levels</button>
+    </div>
+    <p id="runMsg" class="msg" hidden></p>
+
+    <div id="cmpOut" hidden>
+      <h3>Side by side at <span id="cmpDisks"></span> disks</h3>
+      <div class="table-wrap"><table id="cmpTable"></table></div>
+    </div>
+  </section>
+
+  <!-- 3. RESULTS -->
+  <section id="results" class="card" hidden>
+    <div class="step-head"><span class="num">3</span><div><h2 id="resTitle">Results</h2><p class="sub" id="resSub"></p></div></div>
+
+    <div class="tiles" id="resTiles"></div>
+
+    <h3>Where your files landed</h3>
+    <p class="hint">Each drive shows how full it is and a few of the files it holds. Rose chips are parity markers.</p>
+    <div class="array" id="array"></div>
+
+    <div class="two">
+      <div>
+        <h3>Capacity</h3>
+        <div class="donut-wrap"><div class="donut" id="donut"></div><ul class="legend" id="donutLegend"></ul></div>
+      </div>
+      <div>
+        <h3>Time to read / write 500 MB</h3>
+        <div class="bars" id="bars"></div>
+      </div>
+    </div>
+
+    <h3>Disk requirements</h3>
+    <div class="tiles" id="reqTiles"></div>
+
+    <h3>What just happened</h3>
+    <ol class="steps" id="steps"></ol>
+
+    <h3>Downloads</h3>
+    <div class="chips" id="downloads"></div>
+
+    <details class="fold"><summary>Raw data tables</summary>
+      <div class="table-wrap"><table id="runTable"></table></div>
+      <div class="table-wrap"><table id="statsTable"></table></div>
+    </details>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="card prose">
+    <p class="eyebrow">Explainer</p>
+    <h2>How it works</h2>
+    <p><strong>RAID</strong> combines several disks into one logical drive. The trade-off is always between <strong>speed</strong>, <strong>usable space</strong> and <strong>safety</strong>.</p>
+    <div class="three">
+      <div><h4>RAID 0 · Striping</h4><p>Files are spread across all disks, so reads and writes happen in parallel. You keep 100% of the space, but losing any disk loses everything.</p></div>
+      <div><h4>RAID 1 · Mirroring</h4><p>Every disk keeps a full copy. Great protection, but you only get 1/n of the raw space and each write has to be done on every disk.</p></div>
+      <div><h4>RAID 5 · Parity</h4><p>Data is striped and a parity block lets the array rebuild one lost disk. You keep (n-1)/n of the space, but each small write costs 4 disk I/Os.</p></div>
+    </div>
+    <h3>The formulas behind the numbers</h3>
+    <ul class="formulas">
+      <li><b>Service time</b> Ts = seek + rotational latency + transfer time</li>
+      <li><b>IOPS per disk</b> = 0.7 × 1 / Ts (70% utilisation keeps response times healthy)</li>
+      <li><b>Disks needed</b> = max( ⌈capacity ÷ disk size⌉ , ⌈app IOPS ÷ disk IOPS⌉ )</li>
+      <li><b>Write penalty</b> RAID 0 = 1, RAID 1 = 2, RAID 5 = 4 disk I/Os per write</li>
+    </ul>
+    <p class="hint">Read and write times are simulated for a fixed 500 MB workload using these models. Your files really are copied into the virtual-disk folders, but the timings are calculated, not measured on hardware.</p>
+  </section>
+
+  <footer class="foot">RAID Lab · Information Storage Project</footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

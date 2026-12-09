@@ -1,0 +1,6 @@
+gradio>=6.0
+fastapi
+uvicorn
+pandas
+matplotlib
+pillow
